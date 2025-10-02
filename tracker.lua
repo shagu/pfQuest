@@ -4,6 +4,7 @@ local compat = pfQuestCompat
 local fontsize = 12
 local panelheight = 16
 local entryheight = 20
+local justify = "LEFT"
 
 local function HideTooltip()
   GameTooltip:Hide()
@@ -66,6 +67,9 @@ tracker:SetScript("OnEvent", function()
   -- update font sizes according to config
   fontsize = tonumber(pfQuest_config["trackerfontsize"]) or 12
   entryheight = ceil(fontsize*1.6)
+
+  -- set text justification  
+  justify = (pfQuest_config["trackerjustify"] == "1") and "RIGHT" or "LEFT"
 
   -- restore tracker state
   if pfQuest_config["showtracker"] and pfQuest_config["showtracker"] == "0" then
@@ -395,7 +399,7 @@ function tracker.ButtonEvent(self)
         if not self.objectives[i] then
           self.objectives[i] = self:CreateFontString(nil, "HIGH", "GameFontNormal")
           self.objectives[i]:SetFont(pfUI.font_default, fontsize)
-          self.objectives[i]:SetJustifyH("LEFT")
+          self.objectives[i]:SetJustifyH(justify)
           self.objectives[i]:SetPoint("TOPLEFT", 20, -fontsize*i-6)
           self.objectives[i]:SetPoint("TOPRIGHT", -10, -fontsize*i-6)
         end
@@ -552,14 +556,18 @@ function tracker.ButtonAdd(title, node)
 
     tracker.buttons[id].text = tracker.buttons[id]:CreateFontString("pfQuestIDButton", "HIGH", "GameFontNormal")
     tracker.buttons[id].text:SetFont(pfUI.font_default, fontsize)
-    tracker.buttons[id].text:SetJustifyH("LEFT")
+    tracker.buttons[id].text:SetJustifyH(justify)
     tracker.buttons[id].text:SetPoint("TOPLEFT", 16, -4)
     tracker.buttons[id].text:SetPoint("TOPRIGHT", -10, -4)
 
     tracker.buttons[id].icon = tracker.buttons[id]:CreateTexture(nil, "BORDER")
-    tracker.buttons[id].icon:SetPoint("TOPLEFT", 2, -4)
     tracker.buttons[id].icon:SetWidth(12)
     tracker.buttons[id].icon:SetHeight(12)
+    if pfQuest_config["trackerjustify"] == "0" then
+      tracker.buttons[id].icon:SetPoint("TOPLEFT", 2, -4)
+    else
+      tracker.buttons[id].icon:SetPoint("TOPRIGHT", 2, -4)
+    end
 
     tracker.buttons[id]:RegisterEvent("QUEST_WATCH_UPDATE")
     tracker.buttons[id]:RegisterEvent("QUEST_LOG_UPDATE")
